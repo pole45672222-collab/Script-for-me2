@@ -1,99 +1,107 @@
--- // BRAINROT CHEATS GUI — FIXED + RELIABLE 2026
--- Вставь ВЕСЬ код
-
+-- // BRAINROT NOCLIP ДЛЯ DELTA EXECUTOR
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 
--- Более надёжный способ создать GUI
-local function getGuiParent()
-    return (gethui and gethui()) or player:FindFirstChild("PlayerGui") or game:GetService("CoreGui")
+-- Специально для Delta
+local function getParent()
+    return gethui and gethui() or game:GetService("CoreGui")
 end
 
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "BrainrotCheats"
+ScreenGui.Name = "BrainrotDelta"
 ScreenGui.ResetOnSpawn = false
-ScreenGui.IgnoreGuiInset = true
-ScreenGui.Parent = getGuiParent()
+ScreenGui.Parent = getParent()
 
-local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 400, 0, 320)
-MainFrame.Position = UDim2.new(0.5, -200, 0.5, -160)
-MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
-MainFrame.BorderSizePixel = 0
-MainFrame.Active = true
-MainFrame.Draggable = true
-MainFrame.Parent = ScreenGui
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 340, 0, 240)
+Frame.Position = UDim2.new(0.5, -170, 0.4, 0)
+Frame.BackgroundColor3 = Color3.fromRGB(18, 18, 28)
+Frame.Active = true
+Frame.Draggable = true
+Frame.Parent = ScreenGui
 
-Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 16)
+Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 18)
 
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1, 0, 0, 50)
 Title.BackgroundTransparency = 1
-Title.Text = "🧠 BRAINROT CHEATS 🧠"
-Title.TextColor3 = Color3.fromRGB(255, 100, 200)
+Title.Text = "🧠 BRAINROT NOCLIP 🧠"
+Title.TextColor3 = Color3.fromRGB(255, 110, 200)
 Title.TextScaled = true
 Title.Font = Enum.Font.GothamBold
-Title.Parent = MainFrame
+Title.Parent = Frame
 
--- Простая кнопка Noclip (чтобы проверить, работает ли вообще)
-local NoclipBtn = Instance.new("TextButton")
-NoclipBtn.Size = UDim2.new(0.8, 0, 0, 60)
-NoclipBtn.Position = UDim2.new(0.1, 0, 0.3, 0)
-NoclipBtn.BackgroundColor3 = Color3.fromRGB(255, 60, 100)
-NoclipBtn.Text = "NOCLIP: OFF"
-NoclipBtn.TextColor3 = Color3.new(1,1,1)
-NoclipBtn.TextScaled = true
-NoclipBtn.Font = Enum.Font.GothamBold
-NoclipBtn.Parent = MainFrame
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0.85, 0, 0, 80)
+ToggleBtn.Position = UDim2.new(0.075, 0, 0.32, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(255, 70, 110)
+ToggleBtn.Text = "NOCLIP: OFF"
+ToggleBtn.TextColor3 = Color3.new(1,1,1)
+ToggleBtn.TextScaled = true
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.Parent = Frame
 
-Instance.new("UICorner", NoclipBtn).CornerRadius = UDim.new(0, 12)
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(0, 14)
 
-local noclipEnabled = false
-local noclipConn
+local Status = Instance.new("TextLabel")
+Status.Size = UDim2.new(1, 0, 0, 35)
+Status.Position = UDim2.new(0, 0, 0.78, 0)
+Status.BackgroundTransparency = 1
+Status.Text = "Нажми кнопку или N"
+Status.TextColor3 = Color3.fromRGB(160, 200, 255)
+Status.TextScaled = true
+Status.Parent = Frame
 
-NoclipBtn.MouseButton1Click:Connect(function()
-    noclipEnabled = not noclipEnabled
-    NoclipBtn.Text = noclipEnabled and "NOCLIP: ON 🔥" or "NOCLIP: OFF"
-    NoclipBtn.BackgroundColor3 = noclipEnabled and Color3.fromRGB(0, 255, 120) or Color3.fromRGB(255, 60, 100)
+-- Логика
+local enabled = false
+local connection
 
-    if noclipConn then noclipConn:Disconnect() end
-
-    if noclipEnabled then
-        noclipConn = RunService.Stepped:Connect(function()
+ToggleBtn.MouseButton1Click:Connect(function()
+    enabled = not enabled
+    
+    if enabled then
+        ToggleBtn.Text = "NOCLIP: ON 🔥"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 140)
+        Status.Text = "Стены больше не преграда"
+        
+        connection = RunService.Stepped:Connect(function()
             local char = player.Character
             if not char then return end
-            for _, part in pairs(char:GetDescendants()) do
-                if part:IsA("BasePart") then
-                    part.CanCollide = false
+            for _, v in pairs(char:GetDescendants()) do
+                if v:IsA("BasePart") then
+                    v.CanCollide = false
                 end
             end
         end)
     else
+        ToggleBtn.Text = "NOCLIP: OFF"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(255, 70, 110)
+        Status.Text = "Коллизия включена"
+        
+        if connection then 
+            connection:Disconnect() 
+        end
+        
         local char = player.Character
         if char then
-            for _, part in pairs(char:GetDescendants()) do
-                if part:IsA("BasePart") then
-                    part.CanCollide = true
+            for _, v in pairs(char:GetDescendants()) do
+                if v:IsA("BasePart") then
+                    v.CanCollide = true
                 end
             end
         end
     end
 end)
 
--- Горячая клавиша N
-UserInputService.InputBegan:Connect(function(input, gp)
+-- Hotkey N (работает на большинстве executors)
+UserInputService.InputBegan:Connect(function(inp, gp)
     if gp then return end
-    if input.KeyCode == Enum.KeyCode.N then
-        NoclipBtn.MouseButton1Click:Fire() -- имитируем нажатие кнопки
+    if inp.KeyCode == Enum.KeyCode.N then
+        ToggleBtn.MouseButton1Click:Fire()
     end
 end)
 
-player.CharacterAdded:Connect(function()
-    wait(1) -- небольшая задержка после респавна
-    print("Персонаж обновлён")
-end)
-
-print("✅ GUI должен появиться сейчас! Если не видно — смотри ниже.")
+print("✅ Brainrot Noclip для Delta загружен! Ищи окно в игре.")
